@@ -26,6 +26,8 @@ jobs:
             repositories.all(fix)
           }
           EOT
+      - name: Bundle the game into the app
+        run: cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png apk/www/
       - name: Create Android project
         working-directory: apk
         run: |
