@@ -1,0 +1,9 @@
+{
+  "appId": "com.familyadventure.app",
+  "appName": "Family Adventure",
+  "webDir": "www",
+  "server": {
+    "url": "https://ahmadeyad4.github.io/family-adventure/",
+    "cleartext": false
+  }
+}
