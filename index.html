@@ -50,6 +50,13 @@ p.h{margin:0;font-size:14px;opacity:.8}
 <p class="h">الأسهم أو A/D للحركة، المسافة للقفز</p>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+// Phones: on first touch go fullscreen and lock to landscape (where the browser allows it)
+(function(){if(!matchMedia('(pointer:coarse)').matches)return;
+  const go=()=>{removeEventListener('pointerdown',go);
+    const d=document.documentElement,fs=d.requestFullscreen?d.requestFullscreen():Promise.resolve();
+    Promise.resolve(fs).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})};
+  addEventListener('pointerdown',go);
+})();
 // Auto-update: compare the live index.html with the loaded one; reload when it changes
 (function(){let base=null,busy=0;
   const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h};
