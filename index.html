@@ -209,13 +209,14 @@ function elia(px,py,f,walk,mood){
   if(air)wasAir=1;else if(wasAir){P.sq=-0.16;wasAir=0}P.sq=(P.sq||0)*0.85;
   const sy=state!='play'?1:air?1+Math.min(0.12,Math.abs(P.vy)*0.011):1+P.sq;
   // frames: 0 front idle, 1-4 walk right, 5-8 walk left
-  let fr=0;
-  if(state=='play'&&(walk||air)){const k=air?2:Math.floor(t/5)%4;fr=(f<0?5:1)+k}
-  else if(state=='play'&&!walk&&P.vx){fr=(f<0?5:1)}
+  let fr=0,bob=0,tilt=0;
+  const mv=state=='play'&&!air&&P.vx!=0;
+  if(mv){fr=(f<0?5:1)+Math.floor(t/6)%4;bob=-Math.abs(Math.sin(t*Math.PI/12))*3;tilt=Math.sin(t*Math.PI/12)*0.035*f}
+  else if(air&&state=='play'){fr=(f<0?5:1)+2;tilt=0.06*(P.vx>0?1:P.vx<0?-1:0)}
   if(!ELIA_IMG.complete||!ELIA_IMG.naturalWidth)return;
-  const H=50,W=H*EF_W/EF_H;
-  x.save();x.translate(X(cx),py+40);x.scale(1/sy,sy);x.translate(-X(cx),-(py+40));
-  x.drawImage(ELIA_IMG,fr*EF_W,0,EF_W,EF_H,X(cx)-W/2,py+40-H,W,H);
+  const H=56,W=H*EF_W/EF_H;
+  x.save();x.translate(X(cx),py+40);x.scale(1/sy,sy);x.rotate(tilt);
+  x.drawImage(ELIA_IMG,fr*EF_W,0,EF_W,EF_H,-W/2,bob-H,W,H);
   x.restore();
 }
 
