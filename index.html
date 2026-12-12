@@ -35,8 +35,18 @@ canvas{width:100%;aspect-ratio:16/9;display:block;border:4px solid var(--ink);bo
   #pad [data-k=L]{order:1}#pad [data-k=R]{order:2;margin-left:10px}#pad [data-k=J]{order:3;margin-left:auto;min-width:108px}
   p.h{display:none!important}
 }
+/* Portrait phones: rotate the whole game 90deg so it always plays in landscape */
+html.rot{overflow:hidden;background:var(--bg);--padw:172px}
+html.rot body{position:fixed;left:0;top:0;width:var(--rw);height:var(--rh);min-height:0;box-sizing:border-box;overflow:hidden;transform-origin:0 0;transform:translateX(var(--rh)) rotate(90deg);padding:4px;gap:4px}
+html.rot #rot,html.rot p.h{display:none!important}
+html.rot #hud{font-size:16px;max-width:none;width:calc(100% - 2*var(--padw))}html.rot #hud span{padding:2px 14px}
+html.rot #wrap{width:min(100%,800px,calc((var(--rh) - 56px)*16/9),calc(var(--rw) - 2*var(--padw)))}
+html.rot #pad{position:fixed;left:0;right:0;bottom:10px;max-width:none;padding:0 12px;pointer-events:none;box-sizing:border-box;z-index:5;justify-content:flex-start}
+html.rot #pad button{pointer-events:auto;width:auto;min-width:68px;padding:18px 10px;font-size:22px;opacity:.8}
+html.rot #pad [data-k=L]{order:1}html.rot #pad [data-k=R]{order:2;margin-left:10px}html.rot #pad [data-k=J]{order:3;margin-left:auto;min-width:108px}
 p.h{margin:0;font-size:14px;opacity:.8}
 </style>
+<script>(function(){const r=document.documentElement,f=()=>{const w=innerWidth,h=innerHeight;r.classList.toggle('rot',h>w&&matchMedia('(pointer:coarse)').matches);r.style.setProperty('--rw',h+'px');r.style.setProperty('--rh',w+'px')};f();addEventListener('resize',f);addEventListener('orientationchange',f)})();</script>
 </head>
 <body>
 <div id="hud"><span id="hp"></span><span id="sc"></span></div>
