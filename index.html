@@ -32,8 +32,10 @@ canvas{width:100%;aspect-ratio:16/9;display:block;border:4px solid var(--ink);bo
   #wrap{width:min(100%,800px,calc((var(--vh) - 56px)*16/9),calc(100vw - 2*var(--padw)))}
   #pad{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:none;padding:0 calc(12px + env(safe-area-inset-right,0px)) 0 calc(12px + env(safe-area-inset-left,0px));pointer-events:none;box-sizing:border-box;z-index:5;justify-content:flex-start}
   #pad button{pointer-events:auto;width:auto;min-width:68px;padding:18px 10px;font-size:22px;opacity:.8}
-  #pad [data-k=L]{order:1}#pad [data-k=R]{order:2;margin-left:10px}#pad [data-k=J]{order:3;margin-left:auto;min-width:108px}
+  #pad [data-k=L]{order:1}#pad [data-k=R]{order:2;margin-left:10px}#pad [data-k=Y]{order:3;margin-left:auto}#pad [data-k=J]{order:4;margin-left:10px;min-width:108px}
   p.h{display:none!important}
+.bar{display:inline-block;width:96px;height:12px;border-radius:7px;background:#e8d9c2;overflow:hidden;vertical-align:middle;border:2px solid #5b3a1e;margin-inline-start:4px}.bar i{display:block;height:100%;background:linear-gradient(#ff8a8a,#e63946);transition:width .25s}.bar.low i{animation:bl .5s infinite alternate}@keyframes bl{to{opacity:.35}}
+#yg{cursor:pointer}#yb{min-width:84px!important}#yb.dim{opacity:.35!important}
 }
 /* Portrait phones: rotate the whole game 90deg so it always plays in landscape */
 html.rot{overflow:hidden;background:var(--bg);--padw:172px}
@@ -43,19 +45,19 @@ html.rot #hud{font-size:16px;max-width:none;width:calc(100% - 2*var(--padw))}htm
 html.rot #wrap{width:min(100%,800px,calc((var(--rh) - 56px)*16/9),calc(var(--rw) - 2*var(--padw)))}
 html.rot #pad{position:fixed;left:0;right:0;bottom:10px;max-width:none;padding:0 12px;pointer-events:none;box-sizing:border-box;z-index:5;justify-content:flex-start}
 html.rot #pad button{pointer-events:auto;width:auto;min-width:68px;padding:18px 10px;font-size:22px;opacity:.8}
-html.rot #pad [data-k=L]{order:1}html.rot #pad [data-k=R]{order:2;margin-left:10px}html.rot #pad [data-k=J]{order:3;margin-left:auto;min-width:108px}
+html.rot #pad [data-k=L]{order:1}html.rot #pad [data-k=R]{order:2;margin-left:10px}html.rot #pad [data-k=Y]{order:3;margin-left:auto}html.rot #pad [data-k=J]{order:4;margin-left:10px;min-width:108px}
 p.h{margin:0;font-size:14px;opacity:.8}
 </style>
 <script>(function(){const r=document.documentElement,f=()=>{const w=innerWidth,h=innerHeight;r.classList.toggle('rot',h>w&&matchMedia('(pointer:coarse)').matches);r.style.setProperty('--rw',h+'px');r.style.setProperty('--rh',w+'px')};f();addEventListener('resize',f);addEventListener('orientationchange',f)})();</script>
 </head>
 <body>
-<div id="hud"><span id="hp"></span><span id="sc"></span></div>
+<div id="hud"><span id="hp"></span><span id="yg">🥛 0</span><span id="sc"></span></div>
 <div id="wrap">
 <canvas id="c" width="1600" height="900"></canvas>
 <div id="msg"></div>
 <div id="end"><div id="endt"></div><button id="again">العب مرة أخرى</button></div>
 </div>
-<div id="pad"><button data-k="L">◀</button><button data-k="J">قفز</button><button data-k="R">▶</button></div>
+<div id="pad"><button data-k="L">◀</button><button data-k="Y" id="yb">🥛 <b id="yc">0</b></button><button data-k="J">قفز</button><button data-k="R">▶</button></div>
 <p class="h" id="rot" style="display:none">لتجربة أفضل أدِر الهاتف بالعرض</p>
 <p class="h">الأسهم أو A/D للحركة، المسافة للقفز</p>
 <script>
@@ -88,28 +90,28 @@ let particles=[];
 const LEVELS=[
 {world:3300,goal:3150,ground:[[0,700],[790,1300],[1390,2000],[2100,2700],[2780,3300]],
  blocks:[[440,350,50,40],[490,310,50,80],[1050,320,90,18],[1700,330,60,60],[2400,340,70,50],[2950,350,40,40],[2990,310,40,80]],cps:[20,1420,2130],
- rows:[[200,330,4,40,'s'],[560,250,3,40,'c'],[820,330,3,40,'s'],[1030,270,3,35,'s'],[1450,330,4,45,'c'],[1680,260,2,40,'s'],[2150,330,4,45,'s'],[2350,280,3,40,'c'],[2820,330,3,40,'s']],gifts:[1180,2250],
+ rows:[[200,330,4,40,'s'],[560,250,3,40,'c'],[820,330,3,40,'s'],[1030,270,3,35,'s'],[1450,330,4,45,'c'],[1680,260,2,40,'s'],[2150,330,4,45,'s'],[2350,280,3,40,'c'],[2820,330,3,40,'s']],yog:[1000,2400],gifts:[1180,2250],
  foes:[{k:'car',x:1000,y:GY-20,w:42,h:20,a:900,b:1250,d:1,s:1.3},{k:'ball',x:1600,y:GY-24,w:24,h:24,a:1450,b:1950,d:1,s:1.1},{k:'car',x:2300,y:GY-20,w:42,h:20,a:2150,b:2650,d:-1,s:1.5},{k:'ball',x:2850,y:GY-24,w:24,h:24,a:2800,b:2940,d:1,s:1}],
  intro:'الأم: هذه هدية صغيرة يا إيليا! أوصل إلى باب الحديقة',tip:'احذر السيارات والكرات، وإن وقعت فالأم ستنقذك',win:'وصل إيليا إلى باب الحديقة!'},
 {world:3600,goal:3450,ground:[[0,620],[720,1180],[1290,1750],[1850,2330],[2440,2900],[3000,3600]],
  blocks:[[420,350,50,40],[470,310,50,80],[900,330,100,18],[1500,340,60,50],[1560,300,60,90],[2000,330,90,18],[2600,330,60,60],[2660,300,60,90],[3150,350,40,40]],cps:[20,1300,2450],
- rows:[[150,330,4,40,'s'],[520,260,3,40,'c'],[780,330,3,40,'s'],[900,280,3,35,'s'],[1330,320,3,45,'c'],[1560,250,3,40,'s'],[1900,300,3,45,'s'],[2480,330,3,45,'c'],[2640,250,2,40,'s'],[3050,330,3,40,'s']],gifts:[1100,2250,3250],
+ rows:[[150,330,4,40,'s'],[520,260,3,40,'c'],[780,330,3,40,'s'],[900,280,3,35,'s'],[1330,320,3,45,'c'],[1560,250,3,40,'s'],[1900,300,3,45,'s'],[2480,330,3,45,'c'],[2640,250,2,40,'s'],[3050,330,3,40,'s']],yog:[900,2600],gifts:[1100,2250,3250],
  foes:[{k:'bug',x:800,y:GY-18,w:28,h:18,a:730,b:1170,d:1,s:1.2},{k:'bee',x:1400,y:GY-78,y0:GY-78,w:26,h:20,a:1300,b:1740,d:1,s:1.6},{k:'bug',x:1950,y:GY-18,w:28,h:18,a:1860,b:2320,d:-1,s:1.5},{k:'bee',x:2600,y:GY-78,y0:GY-78,w:26,h:20,a:2450,b:2890,d:-1,s:1.8},{k:'bug',x:3200,y:GY-18,w:28,h:18,a:3010,b:3500,d:1,s:1.6}],
  intro:'الأم: الحديقة جميلة! احذر من البرك والحشرات',tip:'النحلة تطير عالياً، فاقفز في الوقت المناسب',win:'وصل إيليا إلى نزهة الأم في الحديقة!'},
 {world:3900,goal:3750,ground:[[0,620],[725,1180],[1285,1740],[1850,2320],[2430,2880],[2990,3450],[3560,3900]],
  blocks:[[380,350,60,40],[900,320,100,18],[1450,330,60,60],[1510,290,60,100],[2000,330,90,18],[2200,340,70,50],[2600,320,100,18],[3100,350,50,40],[3150,310,50,80],[3600,350,40,40]],cps:[20,1295,2440,3000],
- rows:[[180,330,4,40,'s'],[500,260,3,40,'c'],[760,330,3,40,'s'],[900,270,3,35,'s'],[1320,330,3,45,'c'],[1470,270,3,40,'s'],[1880,330,3,45,'s'],[2000,280,3,40,'c'],[2450,330,3,45,'s'],[2610,270,3,40,'s'],[3010,330,3,45,'c'],[3600,320,3,40,'s']],gifts:[1000,2100,3300],
+ rows:[[180,330,4,40,'s'],[500,260,3,40,'c'],[760,330,3,40,'s'],[900,270,3,35,'s'],[1320,330,3,45,'c'],[1470,270,3,40,'s'],[1880,330,3,45,'s'],[2000,280,3,40,'c'],[2450,330,3,45,'s'],[2610,270,3,40,'s'],[3010,330,3,45,'c'],[3600,320,3,40,'s']],yog:[900,2600],gifts:[1000,2100,3300],
  foes:[{k:'crab',x:760,y:GY-18,w:30,h:18,a:730,b:1170,d:1,s:1.4},{k:'bee',x:1320,y:GY-78,y0:GY-78,w:26,h:20,a:1290,b:1730,d:1,s:1.7},{k:'ball',x:1900,y:GY-24,w:24,h:24,a:1860,b:2310,d:-1,s:1.6},{k:'crab',x:2500,y:GY-18,w:30,h:18,a:2440,b:2870,d:1,s:1.7},{k:'bee',x:3050,y:GY-78,y0:GY-78,w:26,h:20,a:2995,b:3440,d:-1,s:1.9},{k:'crab',x:3600,y:GY-18,w:30,h:18,a:3565,b:3890,d:1,s:1.8}],
  intro:'الأم: وصلنا إلى الشاطئ! احذر من السرطانات والنحل',tip:'السرطانات تمشي على الرمل، فاقفز فوقها في الوقت المناسب',win:'وصل إيليا إلى شاطئ الأم! أحسنت يا بطل ★'}];
 
 // Level 3 (played first): from the bedroom down the stairs to the ground floor
 const STEPS3=(()=>{const a=[[0,120,560]];for(let k=1;k<=5;k++)if(k!=4)a.push([560+100*(k-1),120+30*k,100]);a.push([1060,300,420],[1480,330,100],[1580,360,100]);return a})();
 LEVELS.push({world:3100,goal:2950,fy:120,ground:[[1680,3100]],steps:STEPS3,blocks:[],cps:[20,1090,1700],
- rows:[[150,70,4,40,'s'],[580,110,2,60,'s'],[780,170,2,50,'c'],[880,185,2,45,'s'],[1100,250,3,45,'c'],[1500,280,2,50,'s'],[1760,330,3,45,'s'],[2300,330,3,40,'c'],[2750,330,3,40,'s']],gifts:[[1300,276],[2100,366]],
- foes:[{k:'car',x:300,y:100,w:42,h:20,a:200,b:540,d:-1,s:1.2},{k:'ball',x:680,y:156,w:24,h:24,a:660,b:760,d:1,s:1.1},{k:'bug',x:1150,y:282,w:28,h:18,a:1075,b:1470,d:1,s:1.3},{k:'ball',x:1500,y:306,w:24,h:24,a:1480,b:1580,d:1,s:1.2},{k:'car',x:1800,y:GY-20,w:42,h:20,a:1700,b:2200,d:1,s:1.4},{k:'ball',x:2300,y:GY-24,w:24,h:24,a:2250,b:2650,d:-1,s:1.3},{k:'bug',x:2700,y:GY-18,w:28,h:18,a:2660,b:2900,d:1,s:1.5}],
- intro:'الأم: انزل الدرج بحذر يا إيليا! نريد الوصول إلى الطابق الأرضي',tip:'احذر من الألعاب على الدرج ومن الفتحة بين الدرجات',win:'نزل إيليا إلى الطابق الأرضي بأمان!'});
+ rows:[[150,70,4,40,'s'],[580,110,2,60,'s'],[780,170,2,50,'c'],[880,185,2,45,'s'],[1100,250,3,45,'c'],[1500,280,2,50,'s'],[1760,330,3,45,'s'],[2300,330,3,40,'c'],[2750,330,3,40,'s']],yog:[[1400,276],[2400,366]],gifts:[[1300,276],[2100,366]],
+ foes:[],
+ intro:'الأم: انزل الدرج بحذر يا إيليا! نريد الوصول إلى الطابق الأرضي',tip:'احذر! ألعاب تتدحرج عليك من فوق الدرج، اقفز أو انتظر على البسطة',win:'نزل إيليا إلى الطابق الأرضي بأمان!'});
 
-let P,cam,items,foes,lives,score,state,R_,inv,t,cp,intro;
+let rolls=[],spawnT=90,P,cam,items,foes,hp=100,yog=0,dead=0,S_=0,score,state,R_,inv,t,cp,intro;
 const keys={};
 addEventListener('keydown',e=>{keys[e.code]=1;if(['Space','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=0);
@@ -125,16 +127,20 @@ function spawnPart(px,py,col,n=6,spd=2.5){
 }
 
 function say(s,ms=2600){const m=document.getElementById('msg');m.textContent=s;m.className='on';clearTimeout(say.k);say.k=setTimeout(()=>m.className='',ms)}
-function hud(){document.getElementById('hp').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);document.getElementById('sc').textContent='★ '+score}
+function hud(){document.getElementById('hp').innerHTML='❤ <b class="bar'+(hp<=30?' low':'')+'"><i style="width:'+hp+'%"></i></b>';document.getElementById('sc').textContent='★ '+score;document.getElementById('yg').textContent='🥛 '+yog;document.getElementById('yc').textContent=yog;document.getElementById('yb').classList.toggle('dim',!yog)}
+function useYog(){if(state!='play')return;if(yog<=0){say('ما عندك علبة لبن');return}if(hp>=100){say('الدم ممتلئ');return}
+  yog--;state='sleep';S_=60;inv=0;P.vx=0;hud();say('إيليا يشرب اللبن...',1200)}
+addEventListener('keydown',e=>{if(e.code=='KeyY')useYog()});
+document.getElementById('yb').addEventListener('pointerdown',useYog);document.getElementById('yg').addEventListener('click',useYog);
 
 function reset(){
-  P={x:30,y:GY-38,w:24,h:38,vx:0,vy:0,on:0,f:1};cam=0;lives=3;score=0;state='play';inv=0;t=0;intro=1;particles=[];
+  P={x:30,y:GY-38,w:24,h:38,vx:0,vy:0,on:0,f:1};cam=0;hp=100;yog=0;dead=0;score=0;state='play';inv=0;t=0;intro=1;particles=[];
   const L_=LEVELS[LV];WORLD=L_.world;GOAL=L_.goal;P.y=(L_.fy||GY)-P.h;
   solids=L_.ground.map(([a,b])=>({x:a,y:GY,w:b-a,h:60,g:1}));L_.blocks.forEach(([a,b,c,d])=>solids.push({x:a,y:b,w:c,h:d}));(L_.steps||[]).forEach(([a,y,w])=>solids.push({x:a,y,w,h:GY+60-y,g:1}));
   cps=L_.cps.map((v,i)=>({x:v,on:i==0,y:Math.min(GY,...solids.filter(q=>q.g&&v+12>=q.x&&v+12<=q.x+q.w).map(q=>q.y))}));cp=cps[0];items=[];
   L_.rows.forEach(([x0,y,n,g,k])=>{for(let i=0;i<n;i++)items.push({x:x0+i*g,y,k})});
-  L_.gifts.forEach(v=>{const g=[].concat(v);items.push({x:g[0],y:g[1]||GY-24,k:'g'})});
-  foes=JSON.parse(JSON.stringify(L_.foes));
+  (L_.yog||[]).forEach(v=>{const g=[].concat(v);items.push({x:g[0],y:g[1]||GY-24,k:'y'})});L_.gifts.forEach(v=>{const g=[].concat(v);items.push({x:g[0],y:g[1]||GY-24,k:'g'})});
+  foes=JSON.parse(JSON.stringify(L_.foes));rolls=[];spawnT=90;
   hud();say(L_.intro,3500)
 }
 
@@ -147,15 +153,44 @@ function physics(p){
   if(p.x<0)p.x=0
 }
 
-function hurt(){
-  if(state!='play'||inv>0)return;
-  spawnPart(P.x+12,P.y+18,'#ff6b6b',12,3);
-  lives--;let msg='الأم أنقذتك! حاول مرة أخرى';
-  if(lives<=0){lives=3;score=0;cp=cps[0];msg='انتهت الأرواح، الأم تعيدك إلى البداية';cps.forEach((c,i)=>c.on=i==0);
-    items.forEach(i=>i.got=0)}
-  hud();say(msg);state='rescue';R_={t:0,fx:P.x,fy:Math.min(P.y,GY-80)};P.vx=P.vy=0
+function hurt(d,fall){
+  if(state!='play'||inv>0)return;d=d||20;
+  spawnPart(P.x+12,P.y+18,'#ff6b6b',12,3);hp=Math.max(0,hp-d);hud();
+  if(hp<=0){state='dead';dead=1;yog=0;document.getElementById('endt').textContent='مات إيليا ★ '+score;document.getElementById('again').textContent='حاول مرة أخرى';document.getElementById('end').style.display='flex';return}
+  if(fall){say('الأم أنقذتك! حاول مرة أخرى');state='rescue';R_={t:0,fx:P.x,fy:Math.min(P.y,GY-80)};P.vx=P.vy=0}
+  else{P.vy=-6;inv=70}
 }
 
+const ROLL_KINDS=[
+  {k:'ball',hw:11,hh:11,vx:3,b:.72,d:20,c:'#f4a261',c2:'#ffffff'},
+  {k:'big',hw:21,hh:21,vx:2.3,b:.45,d:30,c:'#e63946',c2:'#ffd166'},
+  {k:'car',hw:21,hh:10,vx:3.7,b:.15,d:20,c:'#2a9d8f'},
+  {k:'block',hw:12,hh:12,vx:2.7,b:.4,d:15,c:'#4cc9f0'}];
+function stairsUpdate(){
+  if(LV!=3)return;
+  const sx=Math.max(120,Math.min(500,P.x-380));
+  if(t>120&&P.x>sx+120&&P.x<2500&&rolls.length<5&&--spawnT<=0){
+    const q=ROLL_KINDS[Math.floor(Math.random()*ROLL_KINDS.length)];
+    const sx2=P.x>880?Math.max(500,P.x-420):sx,ys=solids.filter(s=>s.g&&sx2>=s.x&&sx2<=s.x+s.w).map(s=>s.y);
+    if(ys.length)rolls.push(Object.assign({x:sx2,y:Math.min(...ys)-q.hh-1,vy:0,a:0},q));spawnT=80+Math.random()*70}
+  for(let n=rolls.length-1;n>=0;n--){const o=rolls[n];
+    o.vy+=.45;o.x+=o.vx;const py=o.y+o.hh;o.y+=o.vy;
+    for(const s of solids){if(!s.g||o.x<s.x||o.x>s.x+s.w)continue;
+      if(o.y+o.hh>=s.y&&py-0<=s.y+14){o.y=s.y-o.hh;o.vy=o.vy>2?-o.vy*o.b:0}}
+    o.a+=o.k=='car'?0:o.vx/o.hw*(o.k=='block'?.7:1);
+    if(o.x>3050||o.y>H+60){rolls.splice(n,1);continue}
+    if(hit({x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-4},{x:o.x-o.hw,y:o.y-o.hh,w:2*o.hw,h:2*o.hh}))hurt(o.d)}
+}
+function drawRolls(){
+  for(const o of rolls){
+    x.save();x.translate(X(o.x),o.y);x.lineWidth=2;x.strokeStyle='#2b2118';
+    if(o.k=='car'){x.fillStyle=o.c;x.fillRect(-21,-9,42,12);x.strokeRect(-21,-9,42,12);x.fillRect(-10,-16,22,8);x.strokeRect(-10,-16,22,8);
+      x.fillStyle='#222';for(const wx of[-12,12]){x.beginPath();x.arc(wx,4,6,0,7);x.fill();x.stroke()}}
+    else if(o.k=='block'){x.rotate(o.a);x.fillStyle=o.c;x.fillRect(-12,-12,24,24);x.strokeRect(-12,-12,24,24);x.fillStyle='#fff';x.font='bold 15px sans-serif';x.textAlign='center';x.fillText('A',0,6)}
+    else{x.rotate(o.a);x.fillStyle=o.c;x.beginPath();x.arc(0,0,o.hw,0,7);x.fill();x.stroke();
+      x.fillStyle=o.c2;x.beginPath();x.arc(0,0,o.hw-2,0,Math.PI/2);x.lineTo(0,0);x.fill();x.beginPath();x.arc(0,0,o.hw-2,Math.PI,Math.PI*1.5);x.lineTo(0,0);x.fill()}
+    x.restore()}
+}
 function update(){
   t++;
   for(let i=particles.length-1;i>=0;i--){
@@ -167,20 +202,22 @@ function update(){
     if(r>=40){const k=Math.min(1,(r-40)/70),e=k*k*(3-2*k);P.x=R_.fx+(cp.x-R_.fx)*e;P.y=R_.fy+((cp.y-P.h-60)-R_.fy)*e}
     else{P.x=R_.fx;P.y=R_.fy}
     if(r>=110){P.x=cp.x;P.y=cp.y-P.h;state='play';inv=90}
+  }else if(state=='sleep'){if(--S_<=0){hp=100;state='play';inv=30;hud();say('امتلأ الدم! تابع الطريق',2000)}
   }else if(state=='play'){
     P.vx=(Rt()?1:0)-(L()?1:0);if(P.vx)P.f=P.vx;P.vx*=3.3;
     if(P.on&&Math.abs(P.vx)>0&&t%12==0)spawnPart(P.x+12,P.y+P.h,'rgba(255,255,255,0.5)',2,1);
     if(J()&&P.on){P.vy=-11.6;P.on=0;spawnPart(P.x+12,P.y+P.h,'rgba(255,255,255,0.8)',6,2)}
     P.vy=Math.min(P.vy+.6,14);physics(P);
     if(inv>0)inv--;
-    if(P.y>H+20)hurt();
+    if(P.y>H+20)hurt(25,true);
     for(const c of cps)if(!c.on&&P.x>c.x){c.on=1;cp=c;spawnPart(c.x,GY-40,'#ffd23f',10,2.5);say('نقطة تفتيش! الأم تنتظرك هنا')}
     for(const f of foes){f.x+=f.d*f.s;if(f.x<f.a||f.x+f.w>f.b)f.d*=-1;f.ph=(f.ph||0)+.2;if(f.k=='bee')f.y=f.y0+Math.sin(f.ph*1.5)*24;
       if(hit({x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-4},f))hurt()}
+    stairsUpdate();
     for(const i of items)if(!i.got&&hit(P,{x:i.x-12,y:i.y-12,w:24,h:24})){
-      i.got=1;
-      spawnPart(i.x,i.y,i.k=='g'?'#ff6b6b':i.k=='c'?'#ff85c0':'#ffe066',10,2.8);
-      if(i.k=='g'){score+=50;if(lives<3){lives++;say('هدية من الأم! عاد قلب')}else say('هدية من الأم! +50')}else score+=i.k=='c'?20:10;
+      if(i.k=='y'&&yog>=3)continue;i.got=1;
+      spawnPart(i.x,i.y,i.k=='y'?'#8ecae6':i.k=='g'?'#ff6b6b':i.k=='c'?'#ff85c0':'#ffe066',10,2.8);
+      if(i.k=='y'){yog++;say('لقيت علبة لبن! اضغط 🥛 لتشربها',2500)}else if(i.k=='g'){score+=50;if(hp<100){hp=Math.min(100,hp+25);say('هدية من الأم! عادت صحتك')}else say('هدية من الأم! +50')}else score+=i.k=='c'?20:10;
       hud()}
     if(P.x>GOAL){state='win';const e=document.getElementById('end');document.getElementById('endt').textContent=LEVELS[LV].win+' ★ '+score;document.getElementById('again').textContent=ORDER.indexOf(LV)<ORDER.length-1?'المرحلة التالية ◀':'العب من البداية';e.style.display='flex'}
     if(t==230)say(LEVELS[LV].tip,3000)
@@ -247,6 +284,10 @@ function elia(px,py,f,walk,mood){
   if(mv){fr=(f<0?5:1)+Math.floor(t/6)%4;bob=-Math.abs(Math.sin(t*Math.PI/12))*3;tilt=Math.sin(t*Math.PI/12)*0.035*f}
   else if(air&&state=='play'){fr=(f<0?5:1)+2;tilt=0.06*(P.vx>0?1:P.vx<0?-1:0)}
   if(!ELIA_IMG.complete||!ELIA_IMG.naturalWidth)return;
+  if(state=='sleep'||state=='dead'){const H2=56,W2=H2*EF_W/EF_H;
+    x.save();x.translate(X(cx)+12,py+28);x.rotate(-Math.PI/2);x.drawImage(ELIA_IMG,0,0,EF_W,EF_H,-W2/2,-H2+12,W2,H2);x.restore();
+    if(state=='sleep'){x.save();x.font='bold 18px sans-serif';x.fillStyle='#3a6ea5';const z=Math.sin(t/6)*3;x.fillText('Z',X(cx)-38,py-2+z);x.fillText('z',X(cx)-28,py-14+z);x.fillText('z',X(cx)-20,py-24+z);x.restore()}
+    return}
   const H=56,W=H*EF_W/EF_H;
   x.save();x.translate(X(cx),py+40);x.scale(1/sy,sy);x.rotate(tilt);
   x.drawImage(ELIA_IMG,fr*EF_W,0,EF_W,EF_H,-W/2,bob-H,W,H);
@@ -517,6 +558,7 @@ function world(){
     ci(gx+47,GY-44,4,'#ffd166',1.2);
   }
 
+  if(LV==3)drawRolls();
   // Collectibles (Gifts, Candies, Glowing Stars)
   for(const i of items){
     if(i.got)continue;
@@ -532,6 +574,8 @@ function world(){
       strokeFill('#ff85c0',1.3);
       ci(i.x,i.y+b,7.5,'#f72585',1.4);
       x.beginPath();x.arc(X(i.x),i.y+b-1,3.2,.2,Math.PI-.2);x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke();
+    }else if(i.k=='y'){
+      rr(i.x-9,i.y-9+b,18,21,4,'#ffffff',1.4);rr(i.x-9,i.y-1+b,18,8,0,'#4cc9f0',0);rr(i.x-10,i.y-12+b,20,5,2,'#8ecae6',1.2);
     }else{
       x.save();x.shadowColor='#ffd166';x.shadowBlur=12;
       x.beginPath();for(let s=0;s<10;s++){const a=-Math.PI/2+s*Math.PI/5,r=s%2?5.2:11.5;x.lineTo(X(i.x)+Math.cos(a)*r,i.y+b+Math.sin(a)*r)}x.closePath();
@@ -625,7 +669,7 @@ function chars(){
   }
 }
 
-document.getElementById('again').onclick=()=>{document.getElementById('end').style.display='none';LV=ORDER[(ORDER.indexOf(LV)+1)%ORDER.length];reset()};
+document.getElementById('again').onclick=()=>{document.getElementById('end').style.display='none';if(!dead)LV=ORDER[(ORDER.indexOf(LV)+1)%ORDER.length];reset()};
 reset();
 let last=performance.now(),acc=0;
 function loop(n){
