@@ -49,7 +49,16 @@ p.h{margin:0;font-size:14px;opacity:.8}
 <p class="h" id="rot" style="display:none">لتجربة أفضل أدِر الهاتف بالعرض</p>
 <p class="h">الأسهم أو A/D للحركة، المسافة للقفز</p>
 <script>
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+// Auto-update: compare the live index.html with the loaded one; reload when it changes
+(function(){let base=null,busy=0;
+  const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h};
+  const chk=()=>{if(busy||!navigator.onLine)return;busy=1;
+    fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(s=>{busy=0;if(!s)return;const h=hs(s);if(base===null)base=h;else if(h!==base)location.reload()}).catch(()=>{busy=0})};
+  addEventListener('load',()=>setTimeout(chk,1500));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+  setInterval(chk,120000);
+})();
 if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(a,b,w,h,r){
   r=Array.isArray(r)?r:[r];if(r.length==1)r=[r[0],r[0],r[0],r[0]];else if(r.length==2)r=[r[0],r[1],r[0],r[1]];
   const m=Math.min(w,h)/2,[tl,tr,br,bl]=r.map(v=>Math.max(0,Math.min(v,m)));
