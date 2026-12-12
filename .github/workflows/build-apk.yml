@@ -28,6 +28,12 @@ jobs:
           EOT
       - name: Bundle the game into the app
         run: cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png apk/www/
+      - name: Make the app load the live website (so it updates itself)
+        run: |
+          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          cd apk
+          node -e "const fs=require('fs'),c=JSON.parse(fs.readFileSync('capacitor.config.json'));c.server={url:'$URL'};fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2))"
+          cat capacitor.config.json
       - name: Create Android project
         working-directory: apk
         run: |
